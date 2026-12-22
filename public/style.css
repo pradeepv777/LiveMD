@@ -14,8 +14,8 @@
     --warn: #A66510;
     --warn-soft: #FBF1E1;
     --code-bg: #F1F4F8;
-    --font-ui: "Times New Roman", Times, Georgia, serif;
-    --font-mono: "Times New Roman", Times, Georgia, serif;
+    --font-ui: Calibri, "Carlito", "Segoe UI", Arial, sans-serif;
+    --font-mono: Calibri, "Carlito", "Segoe UI", Arial, sans-serif;
 }
 
 :root[data-theme="dark"] {
