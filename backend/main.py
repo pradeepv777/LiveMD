@@ -90,7 +90,7 @@ async def add_security_headers(request, call_next):
     return response
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 async def health():
     return JSONResponse({"ok": True})
 

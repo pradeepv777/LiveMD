@@ -19,6 +19,7 @@ class TestFastAPIServer(unittest.TestCase):
         res = self.client.get("/health")
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json(), {"ok": True})
+        self.assertEqual(self.client.head("/health").status_code, 200)
         self.assertEqual(res.headers.get("x-content-type-options"), "nosniff")
         self.assertEqual(res.headers.get("x-frame-options"), "DENY")
         self.assertEqual(res.headers.get("referrer-policy"), "no-referrer")
