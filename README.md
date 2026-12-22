@@ -4,7 +4,7 @@
 
 # LiveMD
 
-A real-time, end-to-end encrypted Markdown editor and Mermaid diagram studio - zero database, zero Node.js, zero build step.
+A real-time, end-to-end encrypted Markdown editor and live Markdown previews
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
@@ -28,7 +28,7 @@ Open a tab, write Markdown, and share a single link to edit together in real tim
 ## Tech Stack
 
 - **Backend:** Python, [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://www.uvicorn.org/), native WebSockets
-- **Frontend:** Vanilla HTML, CSS, and JavaScript (no bundler or Node.js required)
+- **Frontend:** Vanilla HTML, CSS, and JavaScript 
 - **Rendering:** Marked 15, DOMPurify 3, Mermaid 11 (loaded via CDN)
 
 ## Quick Start
@@ -102,13 +102,6 @@ LiveMD/
 └── README.md
 ```
 
-## Deploy on Render
-
-- **Runtime:** Python 3
-- **Root Directory:** `backend`
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- **Health Check URL:** `/health`
 
 ## Notes & Limitations
 
