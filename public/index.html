@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Draftpad — Collaborative Markdown Editor</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell" data-view="split">
+        <header class="topbar">
+            <div class="topbar-left">
+                <a class="brand" href="/" aria-label="Draftpad home">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    <span class="brand-name">Draftpad</span>
+                </a>
+                <span class="topbar-divider" aria-hidden="true"></span>
+                <label class="doc-field" aria-label="Document name">
+                    <span class="doc-prefix">/</span>
+                    <input id="doc-name" type="text" value="default-doc" spellcheck="false" autocomplete="off" title="Press Enter to open or create this document">
+                </label>
+                <button type="button" class="btn btn-ghost btn-new-doc" id="btn-new-doc" aria-label="New Markdown document" title="New Markdown document">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M10 4.5v11M4.5 10h11"></path>
+                    </svg>
+                </button>
+                <button type="button" class="btn btn-ghost btn-delete-doc" id="btn-delete-doc" aria-label="Delete document" title="Delete document permanently">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8L14 6"></path>
+                    </svg>
+                </button>
+                <span class="status-pill" id="connection-status" data-state="connecting" aria-live="polite">
+                    <span class="status-label">Connecting</span>
+                </span>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="btn btn-ghost" id="btn-theme" aria-label="Toggle color theme" title="Toggle light or dark theme">
+                    <svg class="icon icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="10" cy="10" r="3.5"></circle>
+                        <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3"></path>
+                    </svg>
+                    <svg class="icon icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15.8 12.2A6.2 6.2 0 0 1 7.8 4.2a6.2 6.2 0 1 0 8 8Z"></path>
+                    </svg>
+                </button>
+                <div class="dropdown" id="download-dropdown">
+                    <button type="button" class="btn btn-ghost" id="btn-download" aria-haspopup="menu" aria-expanded="false" aria-label="Download document" title="Download document">
+                        <svg class="icon icon-download" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 3.5v9M6.5 9l3.5 3.5L13.5 9M4 15.5h12"></path>
+                        </svg>
+                        <span class="download-label">Download</span>
+                        <svg class="icon icon-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 8 4 4 4-4"></path>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="download-menu" role="menu" hidden>
+                        <button type="button" class="dropdown-item" id="download-md" role="menuitem">Download as .md</button>
+                        <button type="button" class="dropdown-item" id="download-pdf" role="menuitem">Download as PDF</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-ghost" id="btn-copy" title="Copy raw Markdown">Copy</button>
+                <button type="button" class="btn btn-primary" id="btn-share" title="Copy shareable link to this document">Share link</button>
+            </div>
+        </header>
+
+        <nav class="toolbar" aria-label="Formatting and layout controls">
+            <div class="format-group" role="group" aria-label="Markdown formatting">
+                <button type="button" class="tool-btn" data-action="bold" title="Bold (Ctrl+B)" aria-label="Bold">
+                    <strong>B</strong>
+                </button>
+                <button type="button" class="tool-btn" data-action="italic" title="Italic (Ctrl+I)" aria-label="Italic">
+                    <em>I</em>
+                </button>
+                <button type="button" class="tool-btn" data-action="heading" title="Heading" aria-label="Insert heading">H2</button>
+                <span class="tool-sep" aria-hidden="true"></span>
+                <button type="button" class="tool-btn" data-action="quote" title="Blockquote" aria-label="Insert blockquote">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 5v10M8.5 7h7.5M8.5 10h6M8.5 13h4.5"></path>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" data-action="code" title="Inline code" aria-label="Inline code">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m7 6-4 4 4 4M13 6l4 4-4 4"></path>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" data-action="codeblock" title="Code block" aria-label="Insert code block">{ }</button>
+                <button type="button" class="tool-btn" data-action="list" title="Bullet list" aria-label="Insert bullet list">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <path d="M7.5 5.5h8.5M7.5 10h8.5M7.5 14.5h8.5"></path>
+                        <circle cx="4" cy="5.5" r="0.8" fill="currentColor"></circle>
+                        <circle cx="4" cy="10" r="0.8" fill="currentColor"></circle>
+                        <circle cx="4" cy="14.5" r="0.8" fill="currentColor"></circle>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" data-action="task" title="Checklist item" aria-label="Insert checklist item">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="11" height="11" rx="2"></rect>
+                        <path d="m6.5 10 2 2 4-4"></path>
+                    </svg>
+                </button>
+                <button type="button" class="tool-btn" data-action="link" title="Insert link" aria-label="Insert link">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.2-2.2a3 3 0 0 0-4.2-4.2L9.5 6.3"></path>
+                        <path d="M11.5 8.5a3 3 0 0 0-4.2 0l-2.2 2.2a3 3 0 0 0 4.2 4.2l1.2-1.2"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="toolbar-right">
+                <button type="button" class="tool-btn sync-scroll-btn is-active" id="btn-sync-scroll" aria-pressed="true" title="Toggle synchronized scrolling">Sync scroll</button>
+                <div class="view-switch" role="tablist" aria-label="Editor view mode">
+                    <button type="button" class="view-btn" role="tab" data-view="edit" aria-selected="false">Write</button>
+                    <button type="button" class="view-btn is-active" role="tab" data-view="split" aria-selected="true">Split</button>
+                    <button type="button" class="view-btn" role="tab" data-view="preview" aria-selected="false">Preview</button>
+                </div>
+                <button type="button" class="tool-btn help-btn" id="btn-help" title="Markdown guide" aria-label="Open Markdown guide" aria-haspopup="dialog" aria-expanded="false">?</button>
+            </div>
+        </nav>
+
+        <main class="workspace">
+            <section class="pane pane-editor" aria-label="Markdown source">
+                <textarea id="editor" placeholder="Start writing Markdown here. Open the same link in another tab to edit together." spellcheck="true" aria-label="Markdown editor"></textarea>
+            </section>
+
+            <div class="split-divider" aria-hidden="true"></div>
+
+            <section class="pane pane-preview" aria-label="Rendered preview">
+                <article id="preview" class="markdown-body"></article>
+            </section>
+        </main>
+
+        <footer class="statusbar">
+            <div class="status-metrics">
+                <span id="word-count">0 words</span>
+                <span id="char-count">0 characters</span>
+                <span id="line-count">1 line</span>
+            </div>
+            <div class="status-save" id="save-status" aria-live="polite">Ready</div>
+        </footer>
+    </div>
+
+    <div class="modal-backdrop" id="help-modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+            <div class="modal-header">
+                <h2 id="help-title">Markdown guide</h2>
+                <button type="button" class="tool-btn modal-close" id="btn-help-close" aria-label="Close Markdown guide">&times;</button>
+            </div>
+            <div class="modal-body">
+                <dl class="cheat-list">
+                    <div class="cheat-row"><dt>Headings</dt><dd><code># H1</code> <code>## H2</code> <code>### H3</code></dd></div>
+                    <div class="cheat-row"><dt>Bold</dt><dd><code>**text**</code></dd></div>
+                    <div class="cheat-row"><dt>Italic</dt><dd><code>*text*</code></dd></div>
+                    <div class="cheat-row"><dt>Strikethrough</dt><dd><code>~~text~~</code></dd></div>
+                    <div class="cheat-row"><dt>Bullet list</dt><dd><code>- item</code></dd></div>
+                    <div class="cheat-row"><dt>Numbered list</dt><dd><code>1. item</code></dd></div>
+                    <div class="cheat-row"><dt>Checklist</dt><dd><code>- [ ] todo</code> <code>- [x] done</code></dd></div>
+                    <div class="cheat-row"><dt>Link</dt><dd><code>[label](https://...)</code></dd></div>
+                    <div class="cheat-row"><dt>Image</dt><dd><code>![alt](https://...)</code></dd></div>
+                    <div class="cheat-row"><dt>Quote</dt><dd><code>&gt; quote</code></dd></div>
+                    <div class="cheat-row"><dt>Inline code</dt><dd><code>`code`</code></dd></div>
+                    <div class="cheat-row"><dt>Code block</dt><dd><code>```js ... ```</code></dd></div>
+                    <div class="cheat-row"><dt>Table</dt><dd><code>| A | B |</code></dd></div>
+                    <div class="cheat-row"><dt>Mermaid</dt><dd><code>```mermaid ... ```</code></dd></div>
+                    <div class="cheat-row"><dt>Divider</dt><dd><code>---</code></dd></div>
+                </dl>
+                <p class="cheat-note">Shortcuts: <code>Ctrl/Cmd+B</code> for bold, <code>Ctrl/Cmd+I</code> for italic.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="editor.js"></script>
+</body>
+</html>
