@@ -110,14 +110,9 @@ a:focus-visible {
 .brand-mark {
     display: inline-grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    background: var(--accent);
-    color: #FFFFFF;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: -0.02em;
+    width: 24px;
+    height: 20px;
+    color: var(--ink);
 }
 
 .brand-name {

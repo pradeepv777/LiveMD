@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Draftpad — Collaborative Markdown Editor</title>
+    <title>LiveMD - Real-time Markdown editor</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
@@ -13,9 +14,17 @@
     <div class="app-shell" data-view="split">
         <header class="topbar">
             <div class="topbar-left">
-                <a class="brand" href="/" aria-label="Draftpad home">
-                    <span class="brand-mark" aria-hidden="true">M</span>
-                    <span class="brand-name">Draftpad</span>
+                <a class="brand" href="/" aria-label="LiveMD home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 56 44" width="24" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="1.6" y="1.6" width="22" height="40.8" rx="4.5" stroke="currentColor" stroke-width="3.2" />
+                            <rect x="6.5" y="12" width="12" height="3" rx="1.5" fill="currentColor" />
+                            <rect x="6.5" y="20.5" width="9" height="3" rx="1.5" fill="currentColor" />
+                            <rect x="6.5" y="29" width="11" height="3" rx="1.5" fill="currentColor" />
+                            <rect x="31" y="0" width="24" height="44" rx="5" fill="currentColor" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">LiveMD</span>
                 </a>
                 <span class="topbar-divider" aria-hidden="true"></span>
                 <label class="doc-field" aria-label="Document name">

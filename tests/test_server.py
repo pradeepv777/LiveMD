@@ -13,6 +13,8 @@ class TestFastAPIServer(unittest.TestCase):
     def setUp(self):
         main.documents.clear()
         main.rooms.clear()
+        main.ip_connections.clear()
+        main.total_connections = 0
         self.client = TestClient(main.app)
 
     def test_health_and_security_headers(self):
@@ -27,7 +29,7 @@ class TestFastAPIServer(unittest.TestCase):
     def test_clean_short_url_fallback(self):
         res = self.client.get("/k7m2p9x4q1ab")
         self.assertEqual(res.status_code, 200)
-        self.assertIn("Draftpad", res.text)
+        self.assertIn("LiveMD", res.text)
         self.assertNotIn("socket.io", res.text)
 
     def test_invalid_doc_id_rejected(self):
@@ -63,6 +65,22 @@ class TestFastAPIServer(unittest.TestCase):
             ws1.send_json({"type": "delete-document", "id": 3})
             self.assertEqual(ws1.receive_json(), {"type": "delete-ack", "id": 3, "ok": True})
             self.assertEqual(ws2.receive_json(), {"type": "document-deleted"})
+
+    def test_lazy_doc_creation_and_connection_cap(self):
+        with self.client.websocket_connect("/ws") as ws:
+            ws.send_json({"type": "get-document", "docId": "empty-room"})
+            self.assertEqual(ws.receive_json(), {"type": "load-document", "content": ""})
+            self.assertNotIn("empty-room", main.documents)
+
+        orig_cap = main.MAX_CONNECTIONS_PER_IP
+        main.MAX_CONNECTIONS_PER_IP = 1
+        try:
+            with self.client.websocket_connect("/ws"):
+                with self.assertRaises(Exception):
+                    with self.client.websocket_connect("/ws"):
+                        pass
+        finally:
+            main.MAX_CONNECTIONS_PER_IP = orig_cap
 
     def test_lru_cap_and_ttl_prune(self):
         for i in range(main.MAX_DOCS + 5):
