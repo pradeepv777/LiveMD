@@ -135,6 +135,8 @@ const textDecoder = new TextDecoder();
 let encryptionKey = null;
 let keyReady = null;
 let lockedForKeyMismatch = false;
+let hasInvalidKey = false;
+let hasUnsavedLocalEdit = false;
 let lastEncrypted = null;
 
 function bytesToBase64Url(bytes) {
@@ -169,6 +171,7 @@ async function initEncryptionKey() {
         } catch {
             // Fall through and treat as invalid key when decrypting
         }
+        hasInvalidKey = true;
         return null;
     }
     encryptionKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt", "decrypt"]);
@@ -351,6 +354,7 @@ function scheduleSave(content) {
             lastEncrypted = payload;
             socket.emit("save-document", payload, (res) => {
                 if (res && res.ok) {
+                    if (!saveTimer) hasUnsavedLocalEdit = false;
                     const now = new Date();
                     const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
                     saveStatus.textContent = encryptionKey ? `Encrypted & saved at ${time}` : `Saved at ${time}`;
@@ -366,6 +370,7 @@ function scheduleSave(content) {
 
 async function broadcastAndSave() {
     if (lockedForKeyMismatch) return;
+    hasUnsavedLocalEdit = true;
     const content = editor.value;
     updatePreview();
     scheduleSave(content);
@@ -491,6 +496,13 @@ socket.on("connect_error", () => {
 socket.on("load-document", async (content) => {
     try {
         await keyReady;
+        if (hasInvalidKey) throw new Error("Invalid key");
+        if (hasUnsavedLocalEdit) {
+            lockedForKeyMismatch = false;
+            editor.disabled = false;
+            scheduleSave(editor.value);
+            return;
+        }
         const plain = await decryptContent(content || "");
         lockedForKeyMismatch = false;
         editor.disabled = false;
@@ -515,6 +527,7 @@ socket.on("db-error", (message) => {
 socket.on("document-deleted", () => {
     clearTimeout(saveTimer);
     saveTimer = null;
+    hasUnsavedLocalEdit = false;
     lastEncrypted = null;
     editor.value = "";
     updatePreview();
